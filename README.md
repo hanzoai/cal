@@ -10,9 +10,11 @@ Cal.com Prisma, Postgres or Node API in the path — the booking is created in B
 
 ## Run it locally
 
+Point the SPA at a local `hanzoai/cloud` Base backend (`make dev` on port `8090`, serving `/v1/calendar`) via `VITE_CAL_API`:
+
 ```bash
 pnpm install
-pnpm dev
+VITE_CAL_API=http://localhost:8090/v1/calendar pnpm dev
 ```
 
 That starts the Vite SPA. Routes are `/` (landing), `/{owner}/{slug}` (the booker),
@@ -20,12 +22,9 @@ That starts the Vite SPA. Routes are `/` (landing), `/{owner}/{slug}` (the booke
 
 ```bash
 pnpm typecheck    # tsc --noEmit across the workspace
-pnpm build        # build every workspace package
-docker build .    # self-contained; builds the bundle and serves it from ghcr.io/hanzoai/spa
+pnpm test         # end-to-end scheduling flow and contract suite
+pnpm build        # builds SPA (app/dist/index.html) and embed loader (app/dist/embed.js)
 ```
-
-The Docker build needs no pre-built `app/dist`, so a local build and a CI build produce the
-same image.
 
 ## Embed it in your own page
 
@@ -60,9 +59,9 @@ DOM after load can call `HanzoCal.mount(el)`, `HanzoCal.open(pk)` and `HanzoCal.
 
 ## CI
 
-`.hanzo/workflows/deploy.yml` runs on the self-hosted `hanzo-build-linux-amd64` pool,
-never a GitHub-hosted runner, and pushes `ghcr.io/hanzoai/cal:sha-<short>` on every push.
-It never deploys — pinning a tag on the `cal` App CR is a separate, gated step.
+`hanzo.yml` (invoked by `.github/workflows/cicd.yml`) runs `pnpm install --frozen-lockfile`
+and `pnpm build`, publishing the static `app/dist` bundle to the `cal-web` site lane.
+There is no container image.
 
 ## Docs
 
