@@ -19,6 +19,7 @@ That starts the Vite SPA. Routes are `/` (landing), `/{owner}/{slug}` (the booke
 `/booking/{uid}` (confirmation and cancel) and `/embed` (the framed booker).
 
 ```bash
+pnpm test         # run automated timezone conversion & double-booking tests
 pnpm typecheck    # tsc --noEmit across the workspace
 pnpm build        # build every workspace package
 docker build .    # self-contained; builds the bundle and serves it from ghcr.io/hanzoai/spa
@@ -55,8 +56,9 @@ DOM after load can call `HanzoCal.mount(el)`, `HanzoCal.open(pk)` and `HanzoCal.
 
 - `app` — the Vite + React SPA, `@hanzo/cal-app`. `src/embed.ts` is the host-page loader,
   built separately to the fixed URL `/embed.js`; `src/pk.ts` is the publishable key;
-  `src/analytics.ts` is the booking funnel.
+  `src/analytics.ts` is the booking funnel; `src/scheduling.ts` is the scheduling engine.
 - `deploy/` — the forge mirror script and the paired Base workflow.
+- `test/` — automated unit tests covering timezone conversion, double-booking prevention, and /v1/calendar booking lifecycle.
 
 ## CI
 
