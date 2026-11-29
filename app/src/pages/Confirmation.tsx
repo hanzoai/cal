@@ -42,10 +42,13 @@ export function Confirmation() {
 
   useEffect(() => {
     fetch(`${calendarApi}/bookings/${encodeURIComponent(uid)}`)
-      .then((r) => r.json())
-      .then((res) => {
-        if (res.status === "success") setBooking(res.data);
-        else setError(res.error?.message ?? "Booking not found");
+      .then(async (r) => {
+        const res = await r.json().catch(() => null);
+        if (r.ok && res?.status === "success" && res.data) {
+          setBooking(res.data);
+        } else {
+          setError(res?.error?.message ?? "Booking not found");
+        }
       })
       .catch(() => setError("Booking not found"));
   }, [uid]);
@@ -57,10 +60,13 @@ export function Confirmation() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ reason: "" }),
     })
-      .then((r) => r.json())
-      .then((res) => {
-        if (res.status === "success") setBooking(res.data);
-        else setError(res.error?.message ?? "Could not cancel");
+      .then(async (r) => {
+        const res = await r.json().catch(() => null);
+        if (r.ok && res?.status === "success" && res.data) {
+          setBooking(res.data);
+        } else {
+          setError(res?.error?.message ?? "Could not cancel");
+        }
       })
       .catch(() => setError("Could not cancel"))
       .finally(() => setCanceling(false));
@@ -85,8 +91,20 @@ export function Confirmation() {
     );
   }
 
-  const canceled = booking.status === "cancelled";
-  const when = new Date(booking.startTime ?? booking.start ?? "");
+  const normalizedStatus = (booking.status ?? "").toLowerCase();
+  const canceled = normalizedStatus === "cancelled" || normalizedStatus === "canceled";
+  const rawWhen = booking.startTime ?? booking.start ?? "";
+  const parsedWhen = rawWhen ? new Date(rawWhen) : null;
+  const formattedWhen =
+    parsedWhen && !Number.isNaN(parsedWhen.getTime())
+      ? parsedWhen.toLocaleString(undefined, {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+        })
+      : null;
   const attendee = booking.attendees?.[0];
 
   return (
@@ -98,15 +116,7 @@ export function Confirmation() {
         <h1 ref={title} tabIndex={-1}>
           {booking.title}
         </h1>
-        <p className="when">
-          {when.toLocaleString(undefined, {
-            weekday: "long",
-            month: "long",
-            day: "numeric",
-            hour: "numeric",
-            minute: "2-digit",
-          })}
-        </p>
+        {formattedWhen ? <p className="when">{formattedWhen}</p> : null}
         {booking.location ? <p className="loc">{booking.location}</p> : null}
         {attendee ? (
           <p className="muted">
