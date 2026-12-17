@@ -1,8 +1,7 @@
 name: CI/CD
 
 # The caller and nothing else: hanzo.yml says how this repo gates and ships,
-# and hanzoai/ci reads it. The hanzoai org's runners serve github.com, so this
-# is the plane that builds cal.
+# and hanzoai/ci reads it. git.hanzo.ai runs it on the Hanzo runner fleet.
 on:
   push:
     branches: [main]
